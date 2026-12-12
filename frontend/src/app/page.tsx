@@ -459,7 +459,7 @@ export default function Home() {
 
       const token = await getAccessToken();
 
-      const response = await fetch("http://localhost:5000/api/chat", {
+      const response = await fetch("https://virallens-docuchat.onrender.com/api/chat", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
