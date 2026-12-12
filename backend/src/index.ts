@@ -1,3 +1,4 @@
+
 import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -24,13 +25,25 @@ if (!GEMINI_API_KEY || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
 }
 
 const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+
 const supabaseAdmin = createClient(
   SUPABASE_URL,
   SUPABASE_SERVICE_ROLE_KEY,
   { auth: { autoRefreshToken: false, persistSession: false } }
 );
 
-app.use(cors({ origin: "http://localhost:3000" }));
+const allowedOrigins = [
+  "http://localhost:3000",
+  "https://viral-lens-docu-chat.vercel.app"
+];
+
+app.use(cors({
+  origin: allowedOrigins,
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+}));
+
 app.use(express.json({ limit: "2mb" }));
 
 const upload = multer({
@@ -67,6 +80,7 @@ async function requireAuth(
       id: data.user.id,
       email: data.user.email
     };
+
     next();
   } catch (error) {
     console.error("Authentication error:", error);
@@ -103,6 +117,7 @@ function createChunks(
   overlap = 250
 ): DocumentChunk[] {
   const cleanText = text.replace(/\r/g, "").trim();
+
   if (!cleanText) return [];
 
   const chunks: DocumentChunk[] = [];
@@ -142,6 +157,7 @@ function retrieveRelevantChunks(
   limit = 6
 ): DocumentChunk[] {
   const questionWords = tokenize(question);
+
   if (!questionWords.length) return [];
 
   const scored = chunks.map(chunk => {
@@ -156,6 +172,7 @@ function retrieveRelevantChunks(
 
     for (const word of questionWords) {
       const count = counts.get(word) || 0;
+
       if (count) score += 1 + Math.log(count);
     }
 
@@ -224,6 +241,7 @@ app.post(
       });
     } catch (error) {
       console.error("PDF upload error:", error);
+
       res.status(500).json({
         error: "Unable to read this PDF. Please try another file."
       });
@@ -338,6 +356,7 @@ ${question.trim()}
     });
   } catch (error) {
     console.error("Gemini chat error:", error);
+
     res.status(500).json({
       error: "Unable to generate an AI answer. Please try again."
     });
