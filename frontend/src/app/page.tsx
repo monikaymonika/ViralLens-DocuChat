@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -210,7 +209,7 @@ export default function Home() {
       formData.append("file", selected);
 
       const response = await fetch(
-        "http://localhost:5000/api/documents/upload",
+        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/documents/upload`,
         {
           method: "POST",
           headers: { Authorization: `Bearer ${token}` },
@@ -459,17 +458,20 @@ export default function Home() {
 
       const token = await getAccessToken();
 
-      const response = await fetch("https://virallens-docuchat.onrender.com/api/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          question: currentQuestion,
-          documentId
-        })
-      });
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/chat`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            question: currentQuestion,
+            documentId
+          })
+        }
+      );
 
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Chat failed");
